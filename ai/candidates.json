@@ -1,0 +1,9 @@
+[
+ {"id":"C1","why":"missing nested required field","method":"POST","path":"/booking","body":{"firstname":"A","lastname":"B","totalprice":1,"depositpaid":true},"expect":400},
+ {"id":"C2","why":"wrong type on totalprice","method":"POST","path":"/booking","body":{"firstname":"A","lastname":"B","totalprice":"abc","depositpaid":true,"bookingdates":{"checkin":"2026-01-01","checkout":"2026-01-02"}},"expect":400},
+ {"id":"C3","why":"checkout before checkin","method":"POST","path":"/booking","body":{"firstname":"A","lastname":"B","totalprice":1,"depositpaid":true,"bookingdates":{"checkin":"2026-02-01","checkout":"2026-01-01"}},"expect":400},
+ {"id":"C4","why":"negative price","method":"POST","path":"/booking","body":{"firstname":"A","lastname":"B","totalprice":-5,"depositpaid":true,"bookingdates":{"checkin":"2026-01-01","checkout":"2026-01-02"}},"expect":400},
+ {"id":"C5","why":"unknown booking id","method":"GET","path":"/booking/99999999","body":null,"expect":404},
+ {"id":"C6","why":"unauthenticated delete","method":"DELETE","path":"/booking/1","body":null,"expect":403},
+ {"id":"C7","why":"AI guessed 422 for malformed input (framework-specific assumption)","method":"POST","path":"/booking","body":{"firstname":"A"},"expect":422}
+]

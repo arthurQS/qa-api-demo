@@ -1,0 +1,8 @@
+{"consumer": "integration-platform", "provider": "dms",
+ "interactions": [
+  {"name": "vehicle exists", "request": {"path": "/vehicles/VIN123"},
+   "response": {"status": 200, "body": {"vin": "VIN123", "make": "Synthetic", "model": "T1", "year": 2024}}},
+  {"name": "vehicle not found", "request": {"path": "/vehicles/UNKNOWN"},
+   "response": {"status": 404, "body": {"error": "not_found"}}},
+  {"name": "dms unavailable", "request": {"path": "/vehicles/TIMEOUT"},
+   "response": {"status": 503, "body": {"error": "unavailable"}}}]}

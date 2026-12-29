@@ -1,0 +1,10 @@
+[
+ {"endpoint":"POST /auth",          "impact":5,"usage":5,"change":1,"auth":false},
+ {"endpoint":"POST /booking",       "impact":5,"usage":5,"change":3,"auth":false},
+ {"endpoint":"PUT /booking/{id}",   "impact":4,"usage":3,"change":3,"auth":true},
+ {"endpoint":"GET /booking/{id}",   "impact":3,"usage":5,"change":2,"auth":false},
+ {"endpoint":"GET /booking",        "impact":3,"usage":4,"change":2,"auth":false},
+ {"endpoint":"DELETE /booking/{id}","impact":5,"usage":2,"change":1,"auth":true},
+ {"endpoint":"PATCH /booking/{id}", "impact":3,"usage":2,"change":2,"auth":true},
+ {"endpoint":"GET /ping",           "impact":1,"usage":5,"change":1,"auth":false}
+]

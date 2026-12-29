@@ -1,4 +1,7 @@
+report.xml
+kpi.json
+triage_prompt.txt
+priority.md
 .venv/
 __pycache__/
 .pytest_cache/
-report.xml

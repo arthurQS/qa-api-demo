@@ -1,15 +1,27 @@
 name: api-qa
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  schedule: [{cron: "0 3 * * *"}]   # nightly: real sandbox, detects mock drift
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
-        with: {python-version: "3.12"}
-      - run: pip install pytest requests jsonschema
-      - run: pytest --junitxml=report.xml || true   # gate decides, so the report is always produced
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: pytest --junitxml=report.xml || true   # the gate decides; the report is always produced
+      - name: KPI snapshot + AI triage input
+        if: always()
+        run: |
+          python kpi_report.py report.xml | tee kpi.json
+          python ai/triage.py report.xml > triage_prompt.txt
+          python prioritize.py > priority.md
+          { echo "### QA report"; echo '```'; cat kpi.json; echo '```'; cat triage_prompt.txt; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: junit-report, path: report.xml}
-      - run: python quality_gate.py report.xml 0.9
+        with: {name: qa-report, path: "report.xml\nkpi.json\ntriage_prompt.txt\npriority.md"}
+      - name: Quality gate (blocks build/release)
+        run: python quality_gate.py report.xml 0.9
