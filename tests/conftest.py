@@ -1,0 +1,47 @@
+import json, os, pathlib, pytest, requests
+from jsonschema import Draft7Validator, RefResolver  # noqa
+
+BASE = os.getenv("BASE_URL", "https://restful-booker.herokuapp.com")
+HDR = {"Content-Type": "application/json", "Accept": "application/json"}
+SCHEMAS = pathlib.Path(__file__).parent.parent / "schemas"
+
+def pytest_configure(config):
+    for m in ("p0: blocks the release", "p1: reported, non-blocking"):
+        config.addinivalue_line("markers", m)
+
+@pytest.fixture(autouse=True)
+def _priority(request, record_property):  # exposes p0/p1 in the JUnit XML for the gate
+    for m in ("p0", "p1"):
+        if request.node.get_closest_marker(m):
+            record_property("priority", m)
+
+@pytest.fixture(scope="session")
+def api():
+    s = requests.Session(); s.headers.update(HDR); s.base = BASE; s.timeout = 15
+    return s
+
+@pytest.fixture(scope="session")
+def token(api):
+    r = api.post(f"{BASE}/auth", json={"username": "admin", "password": "password123"}, timeout=15)
+    assert r.status_code == 200 and "token" in r.json()
+    return r.json()["token"]
+
+@pytest.fixture
+def valid_schema():
+    def check(name, body):
+        resolver = RefResolver(f"file://{SCHEMAS}/", {})
+        Draft7Validator(json.loads((SCHEMAS / name).read_text()), resolver=resolver).validate(body)
+    return check
+
+@pytest.fixture
+def payload():
+    return {"firstname": "QA", "lastname": "Demo", "totalprice": 100, "depositpaid": True,
+            "bookingdates": {"checkin": "2026-01-01", "checkout": "2026-01-05"}, "additionalneeds": "none"}
+
+@pytest.fixture
+def booking(api, payload):  # own test data, cleaned up after use
+    r = api.post(f"{BASE}/booking", json=payload, timeout=15)
+    bid = r.json()["bookingid"]
+    yield bid
+    tok = requests.post(f"{BASE}/auth", json={"username": "admin", "password": "password123"}, headers=HDR, timeout=15).json()["token"]
+    requests.delete(f"{BASE}/booking/{bid}", headers={"Cookie": f"token={tok}"}, timeout=15)

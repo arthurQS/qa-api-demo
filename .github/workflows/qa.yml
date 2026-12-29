@@ -1,0 +1,15 @@
+name: api-qa
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install pytest requests jsonschema
+      - run: pytest --junitxml=report.xml || true   # gate decides, so the report is always produced
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: junit-report, path: report.xml}
+      - run: python quality_gate.py report.xml 0.9
