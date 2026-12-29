@@ -1,4 +1,4 @@
-"""Authn/authz matrix: every protected endpoint x credential. One table = easy to extend, easy to review."""
+"""AUTHENTICATION matrix (who are you?): every protected endpoint x credential. Authorization (what may you do?) lives in test_authz_platform.py."""
 import pytest
 from conftest import BASE
 

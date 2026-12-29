@@ -72,3 +72,8 @@ def test_business_rules_are_validated(api, token, over, why):
     if r.status_code == 200:
         api.delete(f"{BASE}/booking/{r.json()['bookingid']}", headers={"Cookie": f"token={token}"}, timeout=15)
     assert r.status_code == 400, why
+
+@pytest.mark.p1
+@pytest.mark.xfail(strict=True, reason="DEFECT: missing token answers 403, should be 401 (not authenticated)")
+def test_missing_token_is_401(api, booking):
+    assert api.delete(f"{BASE}/booking/{booking}", timeout=15).status_code == 401

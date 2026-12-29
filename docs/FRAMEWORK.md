@@ -6,7 +6,8 @@
 | Risk-based priority | `endpoints.json`, `prioritize.py` | Which endpoint to automate next and why (impact x (usage+change)) |
 | Contract | `schemas/`, `contracts/` | JSON Schema for the API, interaction file for downstreams |
 | Tests | `tests/` | `p0` blocks the release, `p1` is reported |
-| Authz matrix | `tests/test_authz_matrix.py` | Add a row, get a new protected-endpoint check |
+| Authn matrix | `tests/test_authn_matrix.py` | Who are you? Credential x endpoint on the public API |
+| Authz matrix | `tests/test_authz_platform.py`, `mocks/platform_stub.py` | What may you do? Roles and tenant isolation (BOLA) on a platform model; set `PLATFORM_BASE_URL` to run on a real one |
 | Downstream stub | `mocks/` | Fast CI without the real dependency, driven by the same contract |
 | Gate | `quality_gate.py` | Exit 1 on any P0 failure or pass rate < 90% |
 | KPIs | `kpi_report.py` | One JSON line per run, append to history for trends |
