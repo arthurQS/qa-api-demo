@@ -1,1 +1,1 @@
-{"type":"object","required":["bookingid","booking"],"properties":{"bookingid":{"type":"integer"},"booking":{"$ref":"booking.json"}}}
+{"type":"object","required":["bookingid","booking"],"properties":{"bookingid":{"type":"string"},"booking":{"$ref":"booking.json"}}}
